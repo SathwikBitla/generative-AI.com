@@ -1,0 +1,149 @@
+import streamlit as st
+from ml_topics import topics
+import openai
+
+st.set_page_config(page_title="Generative AI ML Learning System", layout="wide")
+
+st.title("🤖 Generative AI - Machine Learning Learning System")
+
+st.sidebar.title("Navigation")
+menu = st.sidebar.radio(
+    "Choose Module",
+    ["Learn ML Concepts", "AI Example Generator", "Quiz Generator", "AI Tutor Chat"]
+)
+
+# -------------------------
+# Learn ML Concepts
+# -------------------------
+if menu == "Learn ML Concepts":
+    st.header("📘 Machine Learning Concepts")
+
+    topic = st.selectbox("Select a topic", list(topics.keys()))
+
+    st.subheader(topic)
+    st.write(topics[topic])
+
+
+# -------------------------
+# AI Example Generator
+# -------------------------
+elif menu == "AI Example Generator":
+
+    st.header("🧠 Generate ML Examples")
+
+    concept = st.text_input("Enter ML concept")
+
+    if st.button("Generate Example"):
+
+        prompt = f"""
+        Explain the machine learning concept {concept}
+        and give a simple real world example.
+        """
+
+        response = openai.ChatCompletion.create(
+            model="gpt-4o-mini",
+            messages=[{"role": "user", "content": prompt}]
+        )
+
+        result = response['choices'][0]['message']['content']
+
+        st.write(result)
+
+
+# -------------------------
+# Quiz Generator
+# -------------------------
+elif menu == "Quiz Generator":
+
+    st.header("❓ Generate Quiz")
+
+    topic = st.text_input("Enter topic for quiz")
+
+    if st.button("Generate Quiz"):
+
+        prompt = f"""
+        Create 5 multiple choice questions about {topic}.
+        Provide answers at the end.
+        """
+
+        response = openai.ChatCompletion.create(
+            model="gpt-4o-mini",
+            messages=[{"role": "user", "content": prompt}]
+        )
+
+        quiz = response['choices'][0]['message']['content']
+
+        st.write(quiz)
+
+
+# -------------------------
+# AI Tutor Chat
+# -------------------------
+elif menu == "AI Tutor Chat":
+
+    st.header("💬 AI ML Tutor")
+
+    user_question = st.text_input("Ask a machine learning question")
+
+    if st.button("Ask Tutor"):
+
+        prompt = f"""
+        You are a machine learning teacher.
+        Explain clearly for beginners.
+
+        Question: {user_question}
+        """
+
+        response = openai.ChatCompletion.create(
+            model="gpt-4o-mini",
+            messages=[{"role": "user", "content": prompt}]
+        )
+
+        answer = response['choices'][0]['message']['content']
+
+        st.write(answer)
+topics = {
+
+"Supervised Learning":
+"""
+Supervised learning is a machine learning technique where a model
+learns from labeled training data.
+
+Examples:
+- Spam email detection
+- House price prediction
+- Image classification
+""",
+
+"Unsupervised Learning":
+"""
+Unsupervised learning finds patterns in unlabeled data.
+
+Examples:
+- Customer segmentation
+- Anomaly detection
+- Market basket analysis
+""",
+
+"Reinforcement Learning":
+"""
+Reinforcement learning trains an agent using rewards and penalties.
+
+Examples:
+- Game playing AI
+- Robotics
+- Self-driving cars
+""",
+
+"Neural Networks":
+"""
+Neural networks are computing systems inspired by the human brain.
+
+They consist of layers of neurons that process data.
+
+Used in:
+- Image recognition
+- Speech recognition
+- Natural language processing
+"""
+}
